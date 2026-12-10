@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>relay</title>
+<script>
+// Mağaza görsellerini, bu sayfayı çerçeve içinde açan sayfaya iletir (yükleme kolaylığı için).
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const names = (q.get('f') || '').split(',').filter(Boolean);
+  const files = [];
+  for (const n of names) {
+    const r = await fetch(n + '?v=' + Date.now(), { cache: 'no-store' });
+    files.push({ name: n, type: r.headers.get('content-type') || 'image/png', buf: await r.arrayBuffer() });
+  }
+  parent.postMessage({ hf: 1, files }, '*', files.map((f) => f.buf));
+})();
+</script>
